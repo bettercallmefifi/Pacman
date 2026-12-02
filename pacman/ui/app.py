@@ -10,10 +10,12 @@ from pacman.ui.constants import (
     PINK,
     CYAN,
     ORANGE,
+    BLUE,
 )
 from pacman.ui.input import InputManager
 from pacman.ui.renderer import Renderer
 from mazegenerator import MazeGenerator
+from pacman.ui.state import ScreenState
 
 
 class App:
@@ -62,20 +64,24 @@ class App:
                     if (row, col) not in self.super_pacgums:
                         self.pacgums.append((row, col))
 
+        self.screen_state = ScreenState.MAIN_MENU
+
 
 
     def handle_events(self) -> None:
         for event in pygame.event.get():
+
+            if event.type == pygame.QUIT:
+                self.stop()
+                return
+            self.handle_screen_events(event)
+            if self.screen_state != ScreenState.PLAYING:
+                continue
             direction = self.input_manager.get_direction(
                 event
             )
             if direction is not None:
                 self.player_direction = direction
-            if event.type == pygame.QUIT:
-                self.stop()
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    self.stop()
 
             if direction == "UP":
                 if self.player_row > 0:
@@ -101,27 +107,7 @@ class App:
                     break
 
                 self.window.clear(BLACK)
-                self.renderer.draw_maze(self.maze) 
-                for row, col in self.pacgums:
-                    self.renderer.draw_pacgum(row, col)
-
-                for row, col in self.super_pacgums:
-                    self.renderer.draw_super_pacgum(row, col)               
-
-                for row, col, color, edible in self.ghosts:
-                    self.renderer.draw_ghost(
-                        row,
-                        col,
-                        color,
-                        edible
-                    )
-
-                self.renderer.draw_player(
-                    self.player_row,
-                    self.player_col,
-                    self.player_direction
-                )
-
+                self.render()
                 self.window.refresh()
                 self.clock.tick(FPS)
 
@@ -132,3 +118,55 @@ class App:
         """Stop the application loop."""
         self.running = False
 
+    def handle_screen_events(
+        self,
+        event: pygame.event.Event
+    ) -> None:
+        """Handle tansitions between application screens"""
+
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if self.screen_state == ScreenState.MAIN_MENU:
+            if event.key == pygame.K_RETURN:
+                self.screen_state = ScreenState.PLAYING
+        elif self.screen_state == ScreenState.PLAYING:
+            if event.key == pygame.K_ESCAPE:
+                self.screen_state = ScreenState.PAUSED
+        elif self.screen_state == ScreenState.PAUSED:
+            if event.key == pygame.K_ESCAPE:
+                self.screen_state = ScreenState.PLAYING
+
+    def draw_game(self) -> None:
+        """Render all gameplay elements."""
+        self.renderer.draw_maze(self.maze) 
+        for row, col in self.pacgums:
+            self.renderer.draw_pacgum(row, col)
+        
+        for row, col in self.super_pacgums:
+            self.renderer.draw_super_pacgum(row, col)               
+        
+        for row, col, color, edible in self.ghosts:
+            self.renderer.draw_ghost(
+                row,
+                col,
+                color,
+                edible
+            )
+        
+        self.renderer.draw_player(
+            self.player_row,
+            self.player_col,
+            self.player_direction
+        )
+
+    def render(self) -> None:
+        """Render the active application screen."""
+        if self.screen_state == ScreenState.MAIN_MENU:
+            self.window.clear(BLUE)
+
+        elif self.screen_state == ScreenState.PLAYING:
+            self.draw_game()
+
+        elif self.screen_state == ScreenState.PAUSED:
+            self.window.clear(RED)
