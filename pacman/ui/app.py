@@ -10,12 +10,12 @@ from pacman.ui.constants import (
     PINK,
     CYAN,
     ORANGE,
-    BLUE,
 )
 from pacman.ui.input import InputManager
 from pacman.ui.renderer import Renderer
 from mazegenerator import MazeGenerator
 from pacman.ui.state import ScreenState
+from pacman.ui.screens.main_menu import MainMenu
 
 
 class App:
@@ -65,6 +65,7 @@ class App:
                         self.pacgums.append((row, col))
 
         self.screen_state = ScreenState.MAIN_MENU
+        self.main_menu = MainMenu(self.window.screen)
 
 
 
@@ -75,6 +76,8 @@ class App:
                 self.stop()
                 return
             self.handle_screen_events(event)
+            if not self.running:
+                return
             if self.screen_state != ScreenState.PLAYING:
                 continue
             direction = self.input_manager.get_direction(
@@ -122,21 +125,27 @@ class App:
         self,
         event: pygame.event.Event
     ) -> None:
-        """Handle tansitions between application screens"""
-
+        """Handle transitions between application screens."""
         if event.type != pygame.KEYDOWN:
             return
 
         if self.screen_state == ScreenState.MAIN_MENU:
-            if event.key == pygame.K_RETURN:
-                self.screen_state = ScreenState.PLAYING
+            self.handle_main_menu_events(event)
+
         elif self.screen_state == ScreenState.PLAYING:
             if event.key == pygame.K_ESCAPE:
                 self.screen_state = ScreenState.PAUSED
+
         elif self.screen_state == ScreenState.PAUSED:
             if event.key == pygame.K_ESCAPE:
                 self.screen_state = ScreenState.PLAYING
 
+        elif self.screen_state in (
+            ScreenState.HIGHSCORES,
+            ScreenState.INSTRUCTIONS
+        ):
+            if event.key == pygame.K_ESCAPE:
+                self.screen_state = ScreenState.MAIN_MENU
     def draw_game(self) -> None:
         """Render all gameplay elements."""
         self.renderer.draw_maze(self.maze) 
@@ -163,10 +172,44 @@ class App:
     def render(self) -> None:
         """Render the active application screen."""
         if self.screen_state == ScreenState.MAIN_MENU:
-            self.window.clear(BLUE)
+            self.main_menu.draw()
 
         elif self.screen_state == ScreenState.PLAYING:
             self.draw_game()
 
         elif self.screen_state == ScreenState.PAUSED:
             self.window.clear(RED)
+
+        elif self.screen_state == ScreenState.HIGHSCORES:
+	        self.window.clear(CYAN)
+        elif self.screen_state == ScreenState.INSTRUCTIONS:
+            self.window.clear(PINK)
+
+    def handle_main_menu_events(
+        self,
+        event: pygame.event.Event
+    ) -> None:
+        """Handle main menu keyboard events."""
+
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key in (pygame.K_UP, pygame.K_w):
+            self.main_menu.move_up()
+
+        elif event.key in (pygame.K_DOWN, pygame.K_s):
+            self.main_menu.move_down()
+
+        elif event.key == pygame.K_RETURN:
+            option = self.main_menu.get_selected_option()
+            if option == "PLAY":
+                self.screen_state = ScreenState.PLAYING
+
+            elif option == "HIGHSCORES":
+                self.screen_state = ScreenState.HIGHSCORES
+
+            elif option == "INSTRUCTIONS":
+                self.screen_state = ScreenState.INSTRUCTIONS
+
+            elif option == "EXIT":
+                self.stop()
