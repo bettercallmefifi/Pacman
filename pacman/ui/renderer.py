@@ -22,7 +22,7 @@ class Renderer:
         """Draw Pac-Man at the given maze position."""
 
         x, y = self.cell_center(row, col)
-        radius = CELL_SIZE // 2 - 3
+        radius = CELL_SIZE // 3
 
         pygame.draw.circle(
             self.screen,
@@ -88,13 +88,19 @@ class Renderer:
 
     def draw_maze(
         self,
-        maze: list[list[list[str]]]
+        maze: list[list[int]]
     ) -> None:
         """Draw all the walls of the maze."""
         for row, cells in enumerate(maze):
             for col, walls in enumerate(cells):
-                for side in walls:
-                    self.draw_wall(row, col, side)
+                if walls & 1:
+                    self.draw_wall(row, col, "N")
+                if walls & 2:
+                    self.draw_wall(row, col, "E")
+                if walls & 4:
+                    self.draw_wall(row, col, "S")
+                if walls & 8:
+                    self.draw_wall(row, col, "W")
 
     def cell_center(
         self,
@@ -135,7 +141,7 @@ class Renderer:
     ) -> None:
         """Draw a ghost according to its current state."""
         x, y = self.cell_center(row, col)
-        radius = CELL_SIZE // 2 - 3
+        radius = CELL_SIZE // 4
 
         if edible:
             body_color = DARK_BLUE
@@ -162,26 +168,26 @@ class Renderer:
             self.screen,
             WHITE,
             (
-                x - 4,
-                y - 3
+                x - 5,
+                y - 4
             ),
-            3
+            4
         )
         pygame.draw.circle(
             self.screen,
             WHITE,
             (
-                x + 4,
-                y - 3
+                x + 5,
+                y - 4
             ),
-            3
+            4
         )
         pygame.draw.circle(
             self.screen,
             BLUE,
             (
-                x - 4,
-                y - 3
+                x - 5,
+                y - 4
             ),
             1
         )
@@ -189,8 +195,8 @@ class Renderer:
             self.screen,
             BLUE,
             (
-                x + 4,
-                y - 3
+                x + 5,
+                y - 4
             ),
             1
         )

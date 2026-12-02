@@ -6,7 +6,6 @@ from pacman.ui.constants import (
     WINDOW_TITLE,
     FPS,
     BLACK,
-    CELL_SIZE,
     RED,
     PINK,
     CYAN,
@@ -14,7 +13,7 @@ from pacman.ui.constants import (
 )
 from pacman.ui.input import InputManager
 from pacman.ui.renderer import Renderer
-# from pacman.mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator
 
 
 class App:
@@ -31,33 +30,38 @@ class App:
         self.clock = pygame.time.Clock()
         self.input_manager = InputManager()
         self.renderer = Renderer(self.window.screen)
-        self.player_row = 0
-        self.player_col = 0
-        # self.mazee = MazeGenerator()
-        # self.mazee.generate()
-        # self.mazze = self.mazee.maze
-        # print(self.mazze)
-        self.maze =  [
-            [["N", "S", "W"], ["N", "S"], ["N", "E"]],
-            [["N", "S", "W"], ["N", "S"], ["S", "E"]]
-        ]
-        self.pacgums = [
-            (0, 1),
-            (0, 2),
-            (1, 1)
-        ]
+        self.maze_generator = MazeGenerator(
+            size=(27, 15),
+            perfect=False,
+            seed=42
+        )
+        self.maze = self.maze_generator.maze
+        self.player_row = len(self.maze) // 2
+        self.player_col = len(self.maze[0]) // 2
 
-        self.super_pacgums = [
-            (1, 0),
-            (1, 2)
-        ]
+        rows = len(self.maze)
+        cols = len(self.maze[0])
 
         self.ghosts = [
-            (0, 2, RED, False),
-            (1, 0, PINK, False),
-            (1, 1, CYAN, False),
-            (1, 2, ORANGE, True)
+            (0, 0, RED, False),
+            (0, cols - 1, PINK, False),
+            (rows - 1, 0, CYAN, False),
+            (rows - 1, cols - 1, ORANGE, True)
         ]
+        self.super_pacgums = [
+            (0, 0),
+            (0, cols - 1),
+            (rows - 1, 0),
+            (rows - 1, cols - 1)
+        ]
+        self.pacgums = []
+        for row, cells in enumerate(self.maze):
+            for col, walls in enumerate(cells):
+                if walls != 15:
+                    if (row, col) not in self.super_pacgums:
+                        self.pacgums.append((row, col))
+
+
 
     def handle_events(self) -> None:
         for event in pygame.event.get():
@@ -73,13 +77,13 @@ class App:
                 if self.player_row > 0:
                     self.player_row -= 1
             elif direction == "DOWN":
-                if self.player_row < WINDOW_HEIGHT // CELL_SIZE - 1:
+                if self.player_row < len(self.maze) - 1:
                     self.player_row += 1
             elif direction == "LEFT":
                 if self.player_col > 0:
                     self.player_col -= 1
             elif direction == "RIGHT":
-                if self.player_col < WINDOW_WIDTH // CELL_SIZE - 1:
+                if self.player_col < len(self.maze[0]) - 1:
                     self.player_col += 1
                 
 
