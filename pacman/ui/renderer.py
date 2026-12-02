@@ -3,6 +3,7 @@ from pacman.ui.constants import (
     YELLOW,
     BLUE,
     WHITE,
+    BLACK,
     WALL_THICKNESS,
     PACGUM_RADIUS,
     SUPER_PACGUM_RADIUS,
@@ -18,17 +19,50 @@ class Renderer:
         """Initialize the renderer."""
         self.screen = screen
 
-    def draw_player(self, row: int, col: int) -> None:
+    def draw_player(self, row: int, col: int, direction: str) -> None:
         """Draw Pac-Man at the given maze position."""
 
         x, y = self.cell_center(row, col)
         radius = CELL_SIZE // 3
+        mouth = radius * 3 // 4
 
         pygame.draw.circle(
             self.screen,
             YELLOW,
             (x, y),
             radius
+        )
+        if direction == "RIGHT":
+            points = [
+                (x, y),
+                (x + radius, y - mouth),
+                (x + radius, y + mouth)
+            ]
+        elif direction == "LEFT":
+            points = [
+                (x, y),
+                (x - radius, y - mouth),
+                (x - radius, y + mouth)
+            ]
+        elif direction == "UP":
+            points = [
+                (x, y),
+                (x - mouth, y - radius),
+                (x + mouth, y - radius)
+            ]
+        elif direction == "DOWN":
+            points = [
+                (x, y),
+                (x - mouth, y + radius),
+                (x + mouth, y + radius)
+            ]
+        else:
+            return
+
+        pygame.draw.polygon(
+            self.screen,
+            BLACK,
+            points
         )
 
     def draw_wall(

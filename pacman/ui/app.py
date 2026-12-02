@@ -39,6 +39,7 @@ class App:
         self.player_row = len(self.maze) // 2
         self.player_col = len(self.maze[0]) // 2
 
+        self.player_direction = "RIGHT"
         rows = len(self.maze)
         cols = len(self.maze[0])
 
@@ -68,11 +69,14 @@ class App:
             direction = self.input_manager.get_direction(
                 event
             )
+            if direction is not None:
+                self.player_direction = direction
             if event.type == pygame.QUIT:
                 self.stop()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.stop()
+
             if direction == "UP":
                 if self.player_row > 0:
                     self.player_row -= 1
@@ -114,7 +118,8 @@ class App:
 
                 self.renderer.draw_player(
                     self.player_row,
-                    self.player_col
+                    self.player_col,
+                    self.player_direction
                 )
 
                 self.window.refresh()
