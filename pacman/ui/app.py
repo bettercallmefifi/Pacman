@@ -16,6 +16,7 @@ from pacman.ui.renderer import Renderer
 from mazegenerator import MazeGenerator
 from pacman.ui.state import ScreenState
 from pacman.ui.screens.main_menu import MainMenu
+from pacman.ui.screens.pause_menu import PauseMenu
 
 
 class App:
@@ -66,10 +67,12 @@ class App:
 
         self.screen_state = ScreenState.MAIN_MENU
         self.main_menu = MainMenu(self.window.screen)
+        self.pause_menu = PauseMenu(self.window.screen)
 
 
 
     def handle_events(self) -> None:
+        """Process application events."""
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
@@ -134,11 +137,11 @@ class App:
 
         elif self.screen_state == ScreenState.PLAYING:
             if event.key == pygame.K_ESCAPE:
+                self.pause_menu.reset()
                 self.screen_state = ScreenState.PAUSED
 
         elif self.screen_state == ScreenState.PAUSED:
-            if event.key == pygame.K_ESCAPE:
-                self.screen_state = ScreenState.PLAYING
+            self.handle_pause_menu_events(event)
 
         elif self.screen_state in (
             ScreenState.HIGHSCORES,
@@ -178,10 +181,12 @@ class App:
             self.draw_game()
 
         elif self.screen_state == ScreenState.PAUSED:
-            self.window.clear(RED)
+            self.draw_game()
+            self.pause_menu.draw()
 
         elif self.screen_state == ScreenState.HIGHSCORES:
-	        self.window.clear(CYAN)
+            self.window.clear(CYAN)
+
         elif self.screen_state == ScreenState.INSTRUCTIONS:
             self.window.clear(PINK)
 
@@ -213,3 +218,30 @@ class App:
 
             elif option == "EXIT":
                 self.stop()
+
+    def handle_pause_menu_events(
+        self,
+        event: pygame.event.Event
+    ) -> None:
+        """Handle pause menu keyboard events."""
+
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key in (pygame.K_UP, pygame.K_w):
+            self.pause_menu.move_up()
+
+        elif event.key in (pygame.K_DOWN, pygame.K_s):
+            self.pause_menu.move_down()
+
+        elif event.key == pygame.K_ESCAPE:
+            self.screen_state = ScreenState.PLAYING
+
+        elif event.key == pygame.K_RETURN:
+            option = self.pause_menu.get_selected_option()
+
+            if option == "RESUME":
+                self.screen_state = ScreenState.PLAYING
+
+            elif option == "MAIN MENU":
+                self.screen_state = ScreenState.MAIN_MENU
