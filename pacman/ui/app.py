@@ -19,6 +19,7 @@ from pacman.ui.screens.main_menu import MainMenu
 from pacman.ui.screens.pause_menu import PauseMenu
 from pacman.ui.hud import HUD
 from pacman.ui.screens.highscores_screen import HighscoresScreen
+from pacman.ui.screens.instructions_screen import InstructionsScreen
 
 
 class App:
@@ -99,6 +100,9 @@ class App:
             ("PLAYER 9", 1500),
             ("PLAYER 10", 900)
         ]
+        self.instructions_screen = InstructionsScreen(
+            self.window.screen
+        )
 
     def handle_events(self) -> None:
         """Process application events."""
@@ -172,12 +176,11 @@ class App:
         elif self.screen_state == ScreenState.PAUSED:
             self.handle_pause_menu_events(event)
 
-        elif self.screen_state == ScreenState.HIGHSCORES:
+        elif self.screen_state in (
+            ScreenState.HIGHSCORES,
+            ScreenState.INSTRUCTIONS
+        ):
             if event.key in (pygame.K_ESCAPE, pygame.K_RETURN):
-                self.screen_state = ScreenState.MAIN_MENU
-
-        elif self.screen_state == ScreenState.INSTRUCTIONS:
-            if event.key == pygame.K_ESCAPE:
                 self.screen_state = ScreenState.MAIN_MENU
 
     def draw_game(self) -> None:
@@ -225,7 +228,7 @@ class App:
             self.highscores_screen.draw(self.highscores)
 
         elif self.screen_state == ScreenState.INSTRUCTIONS:
-            self.window.clear(PINK)
+            self.instructions_screen.draw()
 
     def handle_main_menu_events(
         self,
