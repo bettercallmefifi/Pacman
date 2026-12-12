@@ -8,6 +8,7 @@ from pacman.ui.constants import (
     PACGUM_RADIUS,
     SUPER_PACGUM_RADIUS,
     DARK_BLUE,
+    HUD_HEIGHT,
 )
 import pygame
 
@@ -18,6 +19,8 @@ class Renderer:
     def __init__(self, screen: pygame.Surface) -> None:
         """Initialize the renderer."""
         self.screen = screen
+        self.offset_x = 0
+        self.offset_y = 0
 
     def draw_player(self, row: int, col: int, direction: str) -> None:
         """Draw Pac-Man at the given maze position."""
@@ -72,8 +75,7 @@ class Renderer:
         side: str
     ) -> None:
         """Draw a wall on the specified side of a cell."""
-        x = col * CELL_SIZE
-        y = row * CELL_SIZE
+        x, y = self.cell_origin(row, col)
 
         if side == "N":
             pygame.draw.rect(
@@ -142,8 +144,12 @@ class Renderer:
         col: int
     ) -> tuple[int, int]:
         """Return the pixel coordinates of a cell center."""
-        x = col * CELL_SIZE + CELL_SIZE // 2
-        y = row * CELL_SIZE + CELL_SIZE // 2
+
+        x, y = self.cell_origin(row, col)
+
+        x += CELL_SIZE // 2
+        y += CELL_SIZE // 2
+
         return x, y
 
     def draw_pacgum(self, row: int, col: int) -> None:
@@ -234,4 +240,37 @@ class Renderer:
             ),
             1
         )
-        
+
+    def set_maze_position(
+        self,
+        rows: int,
+        cols: int
+    ) -> None:
+        """Calculate the maze drawing position."""
+
+        maze_width = cols * CELL_SIZE
+        maze_height = rows * CELL_SIZE
+
+        available_height = (
+            self.screen.get_height() - HUD_HEIGHT
+        )
+
+        self.offset_x = (
+            self.screen.get_width() - maze_width
+        ) // 2
+
+        self.offset_y = HUD_HEIGHT + (
+            available_height - maze_height
+        ) // 2
+
+    def cell_origin(
+        self,
+        row: int,
+        col: int
+    ) -> tuple[int, int]:
+        """Return the top-left pixel position of a cell."""
+
+        x = col * CELL_SIZE + self.offset_x
+        y = row * CELL_SIZE + self.offset_y
+
+        return x, y

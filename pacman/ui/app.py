@@ -17,6 +17,8 @@ from mazegenerator import MazeGenerator
 from pacman.ui.state import ScreenState
 from pacman.ui.screens.main_menu import MainMenu
 from pacman.ui.screens.pause_menu import PauseMenu
+from pacman.ui.hud import HUD
+from pacman.ui.screens.highscores_screen import HighscoresScreen
 
 
 class App:
@@ -39,6 +41,18 @@ class App:
             seed=42
         )
         self.maze = self.maze_generator.maze
+        self.renderer.set_maze_position(
+            len(self.maze),
+            len(self.maze[0])
+        )
+
+        self.hud = HUD(self.window.screen)
+
+        self.score = 0
+        self.lives = 3
+        self.level = 1
+        self.time_left = 180
+        
         self.player_row = len(self.maze) // 2
         self.player_col = len(self.maze[0]) // 2
 
@@ -68,8 +82,23 @@ class App:
         self.screen_state = ScreenState.MAIN_MENU
         self.main_menu = MainMenu(self.window.screen)
         self.pause_menu = PauseMenu(self.window.screen)
+        self.highscores_screen = HighscoresScreen(
+            self.window.screen
+            )
 
-
+        # remove after add Asmae's HighscoreManager
+        self.highscores: list[tuple[str, int]] = [
+            ("FIFI", 9850),
+            ("ASMAE", 8700),
+            ("PLAYER 3", 7500),
+            ("PLAYER 4", 6200),
+            ("PLAYER 5", 5000),
+            ("PLAYER 6", 4200),
+            ("PLAYER 7", 3500),
+            ("PLAYER 8", 2800),
+            ("PLAYER 9", 1500),
+            ("PLAYER 10", 900)
+        ]
 
     def handle_events(self) -> None:
         """Process application events."""
@@ -143,12 +172,14 @@ class App:
         elif self.screen_state == ScreenState.PAUSED:
             self.handle_pause_menu_events(event)
 
-        elif self.screen_state in (
-            ScreenState.HIGHSCORES,
-            ScreenState.INSTRUCTIONS
-        ):
+        elif self.screen_state == ScreenState.HIGHSCORES:
+            if event.key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.screen_state = ScreenState.MAIN_MENU
+
+        elif self.screen_state == ScreenState.INSTRUCTIONS:
             if event.key == pygame.K_ESCAPE:
                 self.screen_state = ScreenState.MAIN_MENU
+
     def draw_game(self) -> None:
         """Render all gameplay elements."""
         self.renderer.draw_maze(self.maze) 
@@ -171,6 +202,12 @@ class App:
             self.player_col,
             self.player_direction
         )
+        self.hud.draw(
+            self.score,
+            self.lives,
+            self.level,
+            self.time_left
+        )
 
     def render(self) -> None:
         """Render the active application screen."""
@@ -185,7 +222,7 @@ class App:
             self.pause_menu.draw()
 
         elif self.screen_state == ScreenState.HIGHSCORES:
-            self.window.clear(CYAN)
+            self.highscores_screen.draw(self.highscores)
 
         elif self.screen_state == ScreenState.INSTRUCTIONS:
             self.window.clear(PINK)
