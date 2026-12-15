@@ -1,4 +1,5 @@
 from typing import Protocol
+from pacman.ui.game_status import GameStatus
 
 
 class GameProtocol(Protocol):
@@ -21,6 +22,8 @@ class GameProtocol(Protocol):
         tuple[int, int, tuple[int, int, int], bool]
     ]
 
+    status: GameStatus
+
     def set_direction(self, direction: str) -> None:
         """Set the requested player direction."""
         ...
@@ -31,4 +34,8 @@ class GameProtocol(Protocol):
 
     def reset(self) -> None:
         """Reset the game state."""
+        ...
+
+    def next_level(self) -> None:
+        """Start the next level."""
         ...
