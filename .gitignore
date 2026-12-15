@@ -31,3 +31,8 @@ test_*.py
 
 # Generated highscores
 data/highscores.json
+
+build/
+dist/
+release/
+PacManDemo.spec

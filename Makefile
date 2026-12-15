@@ -1,7 +1,7 @@
 PYTHON = python3
 CONFIG ?= config.json
 
-.PHONY: install run debug clean lint lint-strict package
+.PHONY: install run debug clean lint lint-strict package package-demo
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -31,3 +31,9 @@ lint-strict:
 
 package:
 	$(PYTHON) -m PyInstaller --clean --noconfirm pacman.spec
+
+package-demo:
+	$(PYTHON) -m PyInstaller --clean --noconfirm \
+		--onefile --name PacManDemo \
+		--add-data "pacman/assets:pacman/assets" \
+		practice.py
