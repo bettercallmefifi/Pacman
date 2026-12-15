@@ -12,14 +12,17 @@ from pacman.ui.constants import (
     ORANGE,
 )
 from pacman.ui.input import InputManager
-from pacman.ui.renderer import Renderer
 from mazegenerator import MazeGenerator
 from pacman.ui.state import ScreenState
 from pacman.ui.screens.main_menu import MainMenu
 from pacman.ui.screens.pause_menu import PauseMenu
-from pacman.ui.hud import HUD
 from pacman.ui.screens.highscores_screen import HighscoresScreen
 from pacman.ui.screens.instructions_screen import InstructionsScreen
+from pacman.ui.screens.game_screen import GameScreen
+from pacman.ui.game_view_data import GameViewData
+from pacman.ui.screens.game_over import GameOverScreen
+from pacman.ui.screens.victory import VictoryScreen
+from pacman.ui.screens.name_entry import NameEntryScreen
 
 
 class App:
@@ -35,19 +38,14 @@ class App:
         self.running = True
         self.clock = pygame.time.Clock()
         self.input_manager = InputManager()
-        self.renderer = Renderer(self.window.screen)
+        self.game_screen = GameScreen(self.window.screen)
         self.maze_generator = MazeGenerator(
             size=(27, 15),
             perfect=False,
             seed=42
         )
         self.maze = self.maze_generator.maze
-        self.renderer.set_maze_position(
-            len(self.maze),
-            len(self.maze[0])
-        )
-
-        self.hud = HUD(self.window.screen)
+        self.game_screen.prepare_maze(self.maze)
 
         self.score = 0
         self.lives = 3
@@ -102,6 +100,28 @@ class App:
         ]
         self.instructions_screen = InstructionsScreen(
             self.window.screen
+        )
+        self.game_over_screen = GameOverScreen(self.window.screen)
+        self.victory_screen = VictoryScreen(self.window.screen)
+        self.name_entry_screen = NameEntryScreen(
+            self.window.screen
+        )
+        
+    def get_game_view_data(self) -> GameViewData:
+        """Return the current data required for rendering."""
+
+        return GameViewData(
+            score=self.score,
+            lives=self.lives,
+            level=self.level,
+            time_left=self.time_left,
+            player_row=self.player_row,
+            player_col=self.player_col,
+            player_direction=self.player_direction,
+            maze=self.maze,
+            pacgums=self.pacgums,
+            super_pacgums=self.super_pacgums,
+            ghosts=self.ghosts
         )
 
     def handle_events(self) -> None:
@@ -173,8 +193,15 @@ class App:
                 self.pause_menu.reset()
                 self.screen_state = ScreenState.PAUSED
 
+            # remove after add asmae part:test
+            elif event.key == pygame.K_g:
+                self.screen_state = ScreenState.GAME_OVER
+
+            elif event.key == pygame.K_v:
+                self.screen_state = ScreenState.VICTORY
+
         elif self.screen_state == ScreenState.PAUSED:
-            self.handle_pause_menu_events(event)
+                self.handle_pause_menu_events(event)
 
         elif self.screen_state in (
             ScreenState.HIGHSCORES,
@@ -183,34 +210,21 @@ class App:
             if event.key in (pygame.K_ESCAPE, pygame.K_RETURN):
                 self.screen_state = ScreenState.MAIN_MENU
 
+        elif self.screen_state in (
+            ScreenState.GAME_OVER,
+            ScreenState.VICTORY
+        ):
+            if event.key == pygame.K_RETURN:
+                self.name_entry_screen.reset()
+                self.screen_state = ScreenState.NAME_ENTRY
+
+        elif self.screen_state == ScreenState.NAME_ENTRY:
+            self.handle_name_entry_events(event)
+
     def draw_game(self) -> None:
         """Render all gameplay elements."""
-        self.renderer.draw_maze(self.maze) 
-        for row, col in self.pacgums:
-            self.renderer.draw_pacgum(row, col)
-        
-        for row, col in self.super_pacgums:
-            self.renderer.draw_super_pacgum(row, col)               
-        
-        for row, col, color, edible in self.ghosts:
-            self.renderer.draw_ghost(
-                row,
-                col,
-                color,
-                edible
-            )
-        
-        self.renderer.draw_player(
-            self.player_row,
-            self.player_col,
-            self.player_direction
-        )
-        self.hud.draw(
-            self.score,
-            self.lives,
-            self.level,
-            self.time_left
-        )
+        data = self.get_game_view_data()
+        self.game_screen.draw(data)
 
     def render(self) -> None:
         """Render the active application screen."""
@@ -229,6 +243,21 @@ class App:
 
         elif self.screen_state == ScreenState.INSTRUCTIONS:
             self.instructions_screen.draw()
+
+        elif self.screen_state == ScreenState.GAME_OVER:
+            self.game_over_screen.draw(
+                self.score,
+                self.level
+            )
+
+        elif self.screen_state == ScreenState.NAME_ENTRY:
+            self.name_entry_screen.draw(self.score)
+
+        elif self.screen_state == ScreenState.VICTORY:
+            self.victory_screen.draw(
+                self.score,
+                self.level
+        )
 
     def handle_main_menu_events(
         self,
@@ -285,3 +314,25 @@ class App:
 
             elif option == "MAIN MENU":
                 self.screen_state = ScreenState.MAIN_MENU
+
+    def handle_name_entry_events(
+        self,
+        event: pygame.event.Event
+    ) -> None:
+        """Handle name entry keyboard events."""
+
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key == pygame.K_RETURN:
+            if self.name_entry_screen.is_valid_name():
+
+                name = self.name_entry_screen.get_name()
+
+                # Temporary: replace with HighscoreManager
+                print(name, self.score)
+
+                self.screen_state = ScreenState.MAIN_MENU
+
+        else:
+            self.name_entry_screen.handle_input(event)
