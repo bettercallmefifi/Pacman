@@ -1,7 +1,8 @@
 PYTHON = python3
 CONFIG ?= config.json
 
-.PHONY: install run debug clean lint lint-strict package package-demo
+.PHONY: install run debug clean lint lint-ui \
+        lint-strict package package-demo
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt

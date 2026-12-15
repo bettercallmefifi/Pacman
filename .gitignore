@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -20,19 +21,17 @@ env/
 # Packaging
 build/
 dist/
+release/
+PacManDemo.spec
 
 # Operating systems
 .DS_Store
 Thumbs.db
 
-# Temporary testing files
+# Temporary development files
 practice.py
 test_*.py
+tests/
 
-# Generated highscores
+# Generated game data
 data/highscores.json
-
-build/
-dist/
-release/
-PacManDemo.spec
