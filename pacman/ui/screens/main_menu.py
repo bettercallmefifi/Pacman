@@ -1,4 +1,5 @@
 import pygame
+from pacman.ui.resources import asset_path
 from pacman.ui.constants import (
     BUTTON_BORDER,
     BUTTON_COLOR,
@@ -18,9 +19,9 @@ class MainMenu:
     def __init__(self, screen: pygame.Surface) -> None:
         """Initialize the main menu."""
         self.screen = screen
-        image = pygame.image.load(
-            "pacman/assets/images/pacman_reference.png"
-        )
+        logo_path = asset_path("images/pacman_reference.png")
+
+        image = pygame.image.load(str(logo_path)).convert()
 
         width, height = image.get_size()
 
