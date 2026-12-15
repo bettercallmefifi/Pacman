@@ -19,13 +19,13 @@ from pacman.ui.screens.game_over import GameOverScreen
 from pacman.ui.screens.victory import VictoryScreen
 from pacman.ui.screens.name_entry import NameEntryScreen
 # This import is temporary until the real engine is ready.
-from tests.fake_game import FakeGame
+from pacman.ui.game_protocol import GameProtocol
 
 
 class App:
     """Manage the Pac-Man application."""
 
-    def __init__(self) -> None:
+    def __init__(self, game: GameProtocol) -> None:
         """Initialize the application."""
         self.window = Window(
             WINDOW_WIDTH,
@@ -36,7 +36,7 @@ class App:
         self.clock = pygame.time.Clock()
         self.input_manager = InputManager()
         self.game_screen = GameScreen(self.window.screen)
-        self.game = FakeGame()
+        self.game = game
 
         self.game_screen.prepare_maze(self.game.maze)
         self.screen_state = ScreenState.MAIN_MENU
@@ -67,7 +67,7 @@ class App:
         self.name_entry_screen = NameEntryScreen(
             self.window.screen
         )
-        
+
     def get_game_view_data(self) -> GameViewData:
         """Return the data required to render gameplay."""
 
@@ -168,7 +168,7 @@ class App:
                 self.screen_state = ScreenState.VICTORY
 
         elif self.screen_state == ScreenState.PAUSED:
-                self.handle_pause_menu_events(event)
+            self.handle_pause_menu_events(event)
 
         elif self.screen_state in (
             ScreenState.HIGHSCORES,
