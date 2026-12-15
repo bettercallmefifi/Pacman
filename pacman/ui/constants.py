@@ -114,3 +114,18 @@ BUTTON_DISABLED_SHADOW = (170, 152, 89)
 NAME_ENTRY_BUTTON_Y = 900
 
 MAZE_MARGIN = 10
+
+CHEAT_FONT_SIZE = 24
+CHEAT_ACTIVE_COLOR = (80, 255, 120)
+CHEAT_INACTIVE_COLOR = (150, 150, 150)
+
+MAX_VISIBLE_LIVES = 4
+
+CHEAT_KEYS = (
+    ("F1", "Toggle cheat mode"),
+    ("F2", "Toggle invincibility"),
+    ("F3", "Add one life"),
+    ("F4", "Skip current level"),
+    ("F5", "Freeze / Unfreeze ghosts"),
+    ("F6", "Toggle speed boost"),
+)

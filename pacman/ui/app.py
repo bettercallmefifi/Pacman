@@ -63,7 +63,7 @@ class App:
         )
 
     def get_game_view_data(self) -> GameViewData:
-        """Return the data required to render gameplay."""
+        """Collect the data required by the gameplay screen."""
 
         return GameViewData(
             score=self.game.score,
@@ -76,7 +76,11 @@ class App:
             maze=self.game.maze,
             pacgums=self.game.pacgums,
             super_pacgums=self.game.super_pacgums,
-            ghosts=self.game.ghosts
+            ghosts=self.game.ghosts,
+            cheat_enabled=self.game.cheat_enabled,
+            invincible=self.game.invincible,
+            ghosts_frozen=self.game.ghosts_frozen,
+            speed_boost=self.game.speed_boost
         )
 
     def handle_events(self) -> None:
@@ -174,11 +178,15 @@ class App:
         elif self.screen_state == ScreenState.PAUSED:
             self.handle_pause_menu_events(event)
 
-        elif self.screen_state in (
-            ScreenState.HIGHSCORES,
-            ScreenState.INSTRUCTIONS
-        ):
+        elif self.screen_state == ScreenState.HIGHSCORES:
             if event.key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.screen_state = ScreenState.MAIN_MENU
+
+        elif self.screen_state == ScreenState.INSTRUCTIONS:
+            if event.key == pygame.K_TAB:
+                self.instructions_screen.toggle_page()
+
+            elif event.key in (pygame.K_ESCAPE, pygame.K_RETURN):
                 self.screen_state = ScreenState.MAIN_MENU
 
         elif self.screen_state in (
@@ -258,6 +266,7 @@ class App:
                 self.screen_state = ScreenState.HIGHSCORES
 
             elif option == "INSTRUCTIONS":
+                self.instructions_screen.reset()
                 self.screen_state = ScreenState.INSTRUCTIONS
 
             elif option == "EXIT":

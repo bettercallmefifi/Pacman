@@ -1,4 +1,5 @@
 import pygame
+from pacman.ui.constants import CHEAT_KEYS
 from pacman.ui.constants import (
     MENU_BACKGROUND,
     BUTTON_COLOR,
@@ -51,6 +52,8 @@ class InstructionsScreen:
             None,
             INSTRUCTIONS_TEXT_FONT_SIZE
         )
+
+        self.show_cheats = False
 
     def get_panel_x(self) -> int:
         """Return the horizontal position of the panel."""
@@ -495,8 +498,68 @@ class InstructionsScreen:
             y + BUTTON_HEIGHT + 35
         )
 
+    def toggle_page(self) -> None:
+        """Switch between normal and cheat instructions."""
+
+        self.show_cheats = not self.show_cheats
+
+    def reset(self) -> None:
+        """Reset the instructions page."""
+
+        self.show_cheats = False
+
+    def draw_cheat_instructions(self) -> None:
+        """Display the available cheat controls."""
+
+        self.screen.fill(MENU_BACKGROUND)
+
+        self.draw_title()
+        self.draw_panel()
+
+        title_font = pygame.font.Font(None, 60)
+        text_font = pygame.font.Font(None, 40)
+
+        center_x = self.screen.get_width() // 2
+
+        self.draw_text(
+            "CHEAT CONTROLS",
+            title_font,
+            center_x,
+            220
+        )
+
+        for i, (key, description) in enumerate(CHEAT_KEYS):
+            y = 320 + i * 75
+
+            self.draw_text(
+                f"{key}  -  {description}",
+                text_font,
+                center_x,
+                y
+            )
+
+        self.draw_text(
+            "Enable cheat mode with F1 first",
+            text_font,
+            center_x,
+            800
+        )
+
+        self.draw_back_button()
+
+        self.draw_text(
+            "TAB: Normal controls",
+            text_font,
+            center_x,
+            1080
+        )
+
     def draw(self) -> None:
         """Draw the instructions screen."""
+
+        if self.show_cheats:
+            self.draw_cheat_instructions()
+            return
 
         self.screen.fill(MENU_BACKGROUND)
         self.draw_title()
@@ -505,3 +568,12 @@ class InstructionsScreen:
         self.draw_rules()
         self.draw_objective()
         self.draw_back_button()
+
+        font = pygame.font.Font(None, 40)
+
+        self.draw_text(
+            "TAB: Cheat controls",
+            font,
+            self.screen.get_width() // 2,
+            1080
+        )

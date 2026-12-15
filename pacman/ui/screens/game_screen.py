@@ -1,4 +1,5 @@
 import pygame
+
 from pacman.ui.renderer import Renderer
 from pacman.ui.hud import HUD
 from pacman.ui.game_view_data import GameViewData
@@ -8,12 +9,17 @@ class GameScreen:
     """Manage the gameplay screen rendering."""
 
     def __init__(self, screen: pygame.Surface) -> None:
+        """Initialize the gameplay screen."""
+
         self.screen = screen
         self.renderer = Renderer(screen)
         self.hud = HUD(screen)
 
     def prepare_maze(self, maze: list[list[int]]) -> None:
         """Prepare the maze rendering position."""
+
+        if not maze or not maze[0]:
+            raise ValueError("Invalid maze")
 
         rows = len(maze)
         cols = len(maze[0])
@@ -32,7 +38,9 @@ class GameScreen:
             self.renderer.draw_super_pacgum(row, col)
 
         for row, col, color, edible in data.ghosts:
-            self.renderer.draw_ghost(row, col, color, edible)
+            self.renderer.draw_ghost(
+                row, col, color, edible
+            )
 
         self.renderer.draw_player(
             data.player_row,
@@ -40,9 +48,4 @@ class GameScreen:
             data.player_direction
         )
 
-        self.hud.draw(
-            data.score,
-            data.lives,
-            data.level,
-            data.time_left
-        )
+        self.hud.draw(data)
