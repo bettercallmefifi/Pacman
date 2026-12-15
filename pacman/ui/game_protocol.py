@@ -1,5 +1,7 @@
 from typing import Protocol
+
 from pacman.ui.game_status import GameStatus
+from pacman.ui.cheat_command import CheatCommand
 
 
 class GameProtocol(Protocol):
@@ -24,6 +26,11 @@ class GameProtocol(Protocol):
 
     status: GameStatus
 
+    cheat_enabled: bool
+    invincible: bool
+    ghosts_frozen: bool
+    speed_boost: bool
+
     def set_direction(self, direction: str) -> None:
         """Set the requested player direction."""
         ...
@@ -38,4 +45,8 @@ class GameProtocol(Protocol):
 
     def next_level(self) -> None:
         """Start the next level."""
+        ...
+
+    def apply_cheat(self, command: CheatCommand) -> None:
+        """Apply the requested cheat command."""
         ...
