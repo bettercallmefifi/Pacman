@@ -106,6 +106,11 @@ class App:
             if direction is not None:
                 self.game.set_direction(direction)
 
+            command = self.input_manager.get_cheat_command(event)
+
+            if command is not None:
+                self.game.apply_cheat(command)
+
     def update(self, dt: float) -> None:
         """Update gameplay and process game status."""
 
@@ -194,6 +199,7 @@ class App:
 
     def render(self) -> None:
         """Render the active application screen."""
+
         if self.screen_state == ScreenState.MAIN_MENU:
             self.main_menu.draw()
 
