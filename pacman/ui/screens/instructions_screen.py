@@ -22,7 +22,6 @@ from pacman.ui.constants import (
     KEY_SHADOW_OFFSET,
     KEY_SPACING,
     KEY_WIDTH,
-    BLACK,
     WHITE,
     YELLOW,
     RED,
@@ -61,7 +60,7 @@ class InstructionsScreen:
         return (
             self.screen.get_width() - INSTRUCTIONS_PANEL_WIDTH
         ) // 2
-    
+
     def draw_text(
         self,
         text: str,

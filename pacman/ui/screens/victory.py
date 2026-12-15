@@ -18,7 +18,7 @@ class VictoryScreen(ResultScreen):
             self.title_font,
             self.screen.get_width() // 2,
             110
-		)
+        )
 
     def draw_trophy(self) -> None:
         """Draw the victory trophy."""

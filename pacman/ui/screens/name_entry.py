@@ -67,7 +67,7 @@ class NameEntryScreen:
 
         if not (char.isascii() and (char.isalnum() or char == " ")):
             return
-        
+
         if len(self.name) + len(char) > self.max_length:
             return
 
@@ -87,7 +87,7 @@ class NameEntryScreen:
                 return False
 
         return True
-    
+
     def get_name(self) -> str:
         """Return the player name."""
 
@@ -172,7 +172,7 @@ class NameEntryScreen:
             width=5,
             border_radius=NAME_ENTRY_PANEL_RADIUS
         )
-        
+
     def draw_score(self, score: int) -> None:
         """Display the final score."""
 
@@ -191,7 +191,7 @@ class NameEntryScreen:
             x,
             430
         )
-        
+
     def draw_input_box(self) -> None:
         """Draw the player name input box."""
 

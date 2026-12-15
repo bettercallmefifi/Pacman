@@ -229,7 +229,7 @@ class HighscoresScreen:
 
         pygame.draw.rect(
             self.screen,
-             BUTTON_SELECTED,
+            BUTTON_SELECTED,
             (
                 x,
                 y,

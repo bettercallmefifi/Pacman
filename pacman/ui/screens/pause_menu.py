@@ -14,6 +14,7 @@ from pacman.ui.constants import (
     BUTTON_RADIUS,
 )
 
+
 class PauseMenu:
     """Initialize the pause screen."""
     def __init__(self, screen: pygame.Surface) -> None:
@@ -30,7 +31,7 @@ class PauseMenu:
     def draw_overlay(self) -> None:
         """Draw a transparent dark overlay."""
         overlay = pygame.Surface(
-        self.screen.get_size(),
+            self.screen.get_size(),
             pygame.SRCALPHA
         )
         overlay.fill((0, 0, 0, 170))
@@ -86,7 +87,7 @@ class PauseMenu:
             BUTTON_BORDER
         )
         panel_y = (
-            self.screen.get_height () - PAUSE_PANEL_HEIGHT
+            self.screen.get_height() - PAUSE_PANEL_HEIGHT
         ) // 2
         title_rect = title_surface.get_rect(
             center=(
@@ -155,13 +156,12 @@ class PauseMenu:
 
         text_rect = text_surface.get_rect(
             center=(
-            x + BUTTON_WIDTH // 2,
-            y + BUTTON_HEIGHT // 2
+                x + BUTTON_WIDTH // 2,
+                y + BUTTON_HEIGHT // 2
             )
         )
 
         self.screen.blit(text_surface, text_rect)
-
 
     def draw_options(self) -> None:
         """Draw all pause menu options."""

@@ -130,8 +130,8 @@ class MainMenu:
 
         text_rect = text_surface.get_rect(
             center=(
-            x + BUTTON_WIDTH // 2,
-            y + BUTTON_HEIGHT // 2
+                x + BUTTON_WIDTH // 2,
+                y + BUTTON_HEIGHT // 2
             )
         )
 
