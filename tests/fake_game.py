@@ -1,5 +1,7 @@
 from mazegenerator import MazeGenerator
+
 from pacman.ui.game_status import GameStatus
+from pacman.ui.cheat_command import CheatCommand
 
 from pacman.ui.constants import (
     RED,
@@ -22,7 +24,7 @@ class FakeGame:
         """Reset the game to its initial state."""
 
         self.maze_generator = MazeGenerator(
-            size=(27, 15),
+            size=(35, 25),
             perfect=False,
             seed=42
         )
@@ -67,6 +69,11 @@ class FakeGame:
 
         self.status = GameStatus.PLAYING
 
+        self.cheat_enabled = False
+        self.invincible = False
+        self.ghosts_frozen = False
+        self.speed_boost = False
+
     def set_direction(self, direction: str) -> None:
         """Set the requested player direction."""
 
@@ -106,18 +113,21 @@ class FakeGame:
 
     def simulate_loss(self) -> None:
         """Simulate losing the game."""
+
         self.score = 4500
         self.lives = 0
         self.status = GameStatus.LOST
 
     def simulate_victory(self) -> None:
         """Simulate winning the game."""
+
         self.score = 15000
         self.level = 10
         self.status = GameStatus.WON
 
     def simulate_level_done(self) -> None:
         """Simulate completing a level."""
+
         if self.level >= 10:
             self.status = GameStatus.WON
         else:
@@ -137,3 +147,37 @@ class FakeGame:
 
         self.move_elapsed = 0.0
         self.status = GameStatus.PLAYING
+
+    def apply_cheat(self, command: CheatCommand) -> None:
+        """Simulate cheat commands for UI testing."""
+
+        if self.status != GameStatus.PLAYING:
+            return
+
+        if command == CheatCommand.TOGGLE_MODE:
+            self.cheat_enabled = not self.cheat_enabled
+
+            if not self.cheat_enabled:
+                self.invincible = False
+                self.ghosts_frozen = False
+                self.speed_boost = False
+
+            return
+
+        if not self.cheat_enabled:
+            return
+
+        if command == CheatCommand.TOGGLE_INVINCIBILITY:
+            self.invincible = not self.invincible
+
+        elif command == CheatCommand.ADD_LIFE:
+            self.lives += 1
+
+        elif command == CheatCommand.SKIP_LEVEL:
+            self.simulate_level_done()
+
+        elif command == CheatCommand.TOGGLE_FREEZE:
+            self.ghosts_frozen = not self.ghosts_frozen
+
+        elif command == CheatCommand.TOGGLE_SPEED:
+            self.speed_boost = not self.speed_boost
