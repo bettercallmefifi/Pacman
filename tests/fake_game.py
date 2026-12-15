@@ -1,4 +1,5 @@
 from mazegenerator import MazeGenerator
+from pacman.ui.game_status import GameStatus
 
 from pacman.ui.constants import (
     RED,
@@ -64,6 +65,8 @@ class FakeGame:
                     if (row, col) not in self.super_pacgums:
                         self.pacgums.append((row, col))
 
+        self.status = GameStatus.PLAYING
+
     def set_direction(self, direction: str) -> None:
         """Set the requested player direction."""
 
@@ -92,8 +95,45 @@ class FakeGame:
     def update(self, dt: float) -> None:
         """Update the temporary game state."""
 
+        if self.status != GameStatus.PLAYING:
+            return
+
         self.move_elapsed += dt
 
         while self.move_elapsed >= self.move_interval:
             self.move_player()
             self.move_elapsed -= self.move_interval
+
+    def simulate_loss(self) -> None:
+        """Simulate losing the game."""
+        self.score = 4500
+        self.lives = 0
+        self.status = GameStatus.LOST
+
+    def simulate_victory(self) -> None:
+        """Simulate winning the game."""
+        self.score = 15000
+        self.level = 10
+        self.status = GameStatus.WON
+
+    def simulate_level_done(self) -> None:
+        """Simulate completing a level."""
+        if self.level >= 10:
+            self.status = GameStatus.WON
+        else:
+            self.status = GameStatus.LEVEL_DONE
+
+    def next_level(self) -> None:
+        """Simulate starting the next level."""
+
+        if self.status != GameStatus.LEVEL_DONE:
+            return
+
+        self.level += 1
+        self.time_left = 180
+
+        self.player_row = len(self.maze) // 2
+        self.player_col = len(self.maze[0]) // 2
+
+        self.move_elapsed = 0.0
+        self.status = GameStatus.PLAYING
