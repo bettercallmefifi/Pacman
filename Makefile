@@ -25,6 +25,15 @@ lint:
 		--disallow-untyped-defs \
 		--check-untyped-defs
 
+lint-ui:
+	$(PYTHON) -m flake8 pacman/ui tests practice.py test_hud.py
+	$(PYTHON) -m mypy pacman/ui tests practice.py test_hud.py \
+		--warn-return-any \
+		--warn-unused-ignores \
+		--ignore-missing-imports \
+		--disallow-untyped-defs \
+		--check-untyped-defs
+
 lint-strict:
 	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . --strict
