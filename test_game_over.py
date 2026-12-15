@@ -9,6 +9,7 @@ from pacman.ui.constants import (
 )
 from pacman.ui.screens.victory import VictoryScreen
 
+
 def main() -> None:
     """Test the game over screen."""
 

@@ -37,4 +37,3 @@ class FakeHighscoreManager:
         """Return the ten highest scores."""
 
         return self.scores[:10]
-
