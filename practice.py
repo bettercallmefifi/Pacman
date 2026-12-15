@@ -1,12 +1,15 @@
-from pacman.ui.app import App
+from tests.debug_app import DebugApp
 from tests.fake_game import FakeGame
+from tests.fake_highscore_manager import FakeHighscoreManager
 
 
 def main() -> None:
-    """Test the application with a temporary engine."""
+    """Test the application with temporary dependencies."""
 
     game = FakeGame()
-    app = App(game)
+    highscore_manager = FakeHighscoreManager()
+
+    app = DebugApp(game, highscore_manager)
     app.run()
 
 

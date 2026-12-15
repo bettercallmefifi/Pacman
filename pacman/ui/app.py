@@ -18,14 +18,20 @@ from pacman.ui.game_view_data import GameViewData
 from pacman.ui.screens.game_over import GameOverScreen
 from pacman.ui.screens.victory import VictoryScreen
 from pacman.ui.screens.name_entry import NameEntryScreen
-# This import is temporary until the real engine is ready.
 from pacman.ui.game_protocol import GameProtocol
+from pacman.ui.highscore_protocol import HighscoreProtocol
+from pacman.ui.game_status import GameStatus
 
 
 class App:
     """Manage the Pac-Man application."""
 
-    def __init__(self, game: GameProtocol) -> None:
+    def __init__(
+        self,
+        game: GameProtocol,
+        highscore_manager: HighscoreProtocol
+    ) -> None:
+
         """Initialize the application."""
         self.window = Window(
             WINDOW_WIDTH,
@@ -37,6 +43,8 @@ class App:
         self.input_manager = InputManager()
         self.game_screen = GameScreen(self.window.screen)
         self.game = game
+        self.highscore_manager = highscore_manager
+        self.highscore_manager.load()
 
         self.game_screen.prepare_maze(self.game.maze)
         self.screen_state = ScreenState.MAIN_MENU
@@ -44,21 +52,7 @@ class App:
         self.pause_menu = PauseMenu(self.window.screen)
         self.highscores_screen = HighscoresScreen(
             self.window.screen
-            )
-
-        # remove after add Asmae's HighscoreManager
-        self.highscores: list[tuple[str, int]] = [
-            ("FIFI", 9850),
-            ("ASMAE", 8700),
-            ("PLAYER 3", 7500),
-            ("PLAYER 4", 6200),
-            ("PLAYER 5", 5000),
-            ("PLAYER 6", 4200),
-            ("PLAYER 7", 3500),
-            ("PLAYER 8", 2800),
-            ("PLAYER 9", 1500),
-            ("PLAYER 10", 900)
-        ]
+        )
         self.instructions_screen = InstructionsScreen(
             self.window.screen
         )
@@ -113,10 +107,22 @@ class App:
                 self.game.set_direction(direction)
 
     def update(self, dt: float) -> None:
-        """Update gameplay when the game is active."""
+        """Update gameplay and process game status."""
 
-        if self.screen_state == ScreenState.PLAYING:
-            self.game.update(dt)
+        if self.screen_state != ScreenState.PLAYING:
+            return
+
+        self.game.update(dt)
+
+        if self.game.status == GameStatus.LOST:
+            self.screen_state = ScreenState.GAME_OVER
+
+        elif self.game.status == GameStatus.WON:
+            self.screen_state = ScreenState.VICTORY
+
+        elif self.game.status == GameStatus.LEVEL_DONE:
+            self.game.next_level()
+            self.game_screen.prepare_maze(self.game.maze)
 
     def run(self) -> None:
         """Run the application main loop."""
@@ -160,13 +166,6 @@ class App:
                 self.pause_menu.reset()
                 self.screen_state = ScreenState.PAUSED
 
-            # remove after add asmae part:test
-            elif event.key == pygame.K_g:
-                self.screen_state = ScreenState.GAME_OVER
-
-            elif event.key == pygame.K_v:
-                self.screen_state = ScreenState.VICTORY
-
         elif self.screen_state == ScreenState.PAUSED:
             self.handle_pause_menu_events(event)
 
@@ -206,7 +205,8 @@ class App:
             self.pause_menu.draw()
 
         elif self.screen_state == ScreenState.HIGHSCORES:
-            self.highscores_screen.draw(self.highscores)
+            scores = self.highscore_manager.top10()
+            self.highscores_screen.draw(scores)
 
         elif self.screen_state == ScreenState.INSTRUCTIONS:
             self.instructions_screen.draw()
@@ -298,8 +298,10 @@ class App:
 
                 name = self.name_entry_screen.get_name()
 
-                # Temporary: replace with HighscoreManager
-                print(name, self.game.score)
+                self.highscore_manager.add(
+                    name,
+                    self.game.score
+                )
 
                 self.screen_state = ScreenState.MAIN_MENU
 
