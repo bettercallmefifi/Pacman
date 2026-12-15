@@ -6,13 +6,8 @@ from pacman.ui.constants import (
     WINDOW_TITLE,
     FPS,
     BLACK,
-    RED,
-    PINK,
-    CYAN,
-    ORANGE,
 )
 from pacman.ui.input import InputManager
-from mazegenerator import MazeGenerator
 from pacman.ui.state import ScreenState
 from pacman.ui.screens.main_menu import MainMenu
 from pacman.ui.screens.pause_menu import PauseMenu
@@ -23,6 +18,8 @@ from pacman.ui.game_view_data import GameViewData
 from pacman.ui.screens.game_over import GameOverScreen
 from pacman.ui.screens.victory import VictoryScreen
 from pacman.ui.screens.name_entry import NameEntryScreen
+# This import is temporary until the real engine is ready.
+from tests.fake_game import FakeGame
 
 
 class App:
@@ -39,45 +36,9 @@ class App:
         self.clock = pygame.time.Clock()
         self.input_manager = InputManager()
         self.game_screen = GameScreen(self.window.screen)
-        self.maze_generator = MazeGenerator(
-            size=(27, 15),
-            perfect=False,
-            seed=42
-        )
-        self.maze = self.maze_generator.maze
-        self.game_screen.prepare_maze(self.maze)
+        self.game = FakeGame()
 
-        self.score = 0
-        self.lives = 3
-        self.level = 1
-        self.time_left = 180
-        
-        self.player_row = len(self.maze) // 2
-        self.player_col = len(self.maze[0]) // 2
-
-        self.player_direction = "RIGHT"
-        rows = len(self.maze)
-        cols = len(self.maze[0])
-
-        self.ghosts = [
-            (0, 0, RED, False),
-            (0, cols - 1, PINK, False),
-            (rows - 1, 0, CYAN, False),
-            (rows - 1, cols - 1, ORANGE, True)
-        ]
-        self.super_pacgums = [
-            (0, 0),
-            (0, cols - 1),
-            (rows - 1, 0),
-            (rows - 1, cols - 1)
-        ]
-        self.pacgums = []
-        for row, cells in enumerate(self.maze):
-            for col, walls in enumerate(cells):
-                if walls != 15:
-                    if (row, col) not in self.super_pacgums:
-                        self.pacgums.append((row, col))
-
+        self.game_screen.prepare_maze(self.game.maze)
         self.screen_state = ScreenState.MAIN_MENU
         self.main_menu = MainMenu(self.window.screen)
         self.pause_menu = PauseMenu(self.window.screen)
@@ -108,69 +69,75 @@ class App:
         )
         
     def get_game_view_data(self) -> GameViewData:
-        """Return the current data required for rendering."""
+        """Return the data required to render gameplay."""
 
         return GameViewData(
-            score=self.score,
-            lives=self.lives,
-            level=self.level,
-            time_left=self.time_left,
-            player_row=self.player_row,
-            player_col=self.player_col,
-            player_direction=self.player_direction,
-            maze=self.maze,
-            pacgums=self.pacgums,
-            super_pacgums=self.super_pacgums,
-            ghosts=self.ghosts
+            score=self.game.score,
+            lives=self.game.lives,
+            level=self.game.level,
+            time_left=self.game.time_left,
+            player_row=self.game.player_row,
+            player_col=self.game.player_col,
+            player_direction=self.game.player_direction,
+            maze=self.game.maze,
+            pacgums=self.game.pacgums,
+            super_pacgums=self.game.super_pacgums,
+            ghosts=self.game.ghosts
         )
 
     def handle_events(self) -> None:
         """Process application events."""
+
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
                 self.stop()
                 return
+
+            previous_state = self.screen_state
+
             self.handle_screen_events(event)
+
             if not self.running:
                 return
+
+            if previous_state != ScreenState.PLAYING:
+                continue
+
             if self.screen_state != ScreenState.PLAYING:
                 continue
-            direction = self.input_manager.get_direction(
-                event
-            )
-            if direction is not None:
-                self.player_direction = direction
 
-            if direction == "UP":
-                if self.player_row > 0:
-                    self.player_row -= 1
-            elif direction == "DOWN":
-                if self.player_row < len(self.maze) - 1:
-                    self.player_row += 1
-            elif direction == "LEFT":
-                if self.player_col > 0:
-                    self.player_col -= 1
-            elif direction == "RIGHT":
-                if self.player_col < len(self.maze[0]) - 1:
-                    self.player_col += 1
-                
+            direction = self.input_manager.get_direction(event)
+
+            if direction is not None:
+                self.game.set_direction(direction)
+
+    def update(self, dt: float) -> None:
+        """Update gameplay when the game is active."""
+
+        if self.screen_state == ScreenState.PLAYING:
+            self.game.update(dt)
 
     def run(self) -> None:
-        """Execute the main application loop."""
+        """Run the application main loop."""
+
         try:
             while self.running:
+
+                dt = self.clock.tick(FPS) / 1000.0
+
                 self.handle_events()
 
                 if not self.running:
                     break
 
+                self.update(dt)
+
                 self.window.clear(BLACK)
                 self.render()
                 self.window.refresh()
-                self.clock.tick(FPS)
 
-        finally:    
+        finally:
             self.window.close()
 
     def stop(self) -> None:
@@ -246,18 +213,18 @@ class App:
 
         elif self.screen_state == ScreenState.GAME_OVER:
             self.game_over_screen.draw(
-                self.score,
-                self.level
+                self.game.score,
+                self.game.level
             )
-
-        elif self.screen_state == ScreenState.NAME_ENTRY:
-            self.name_entry_screen.draw(self.score)
 
         elif self.screen_state == ScreenState.VICTORY:
             self.victory_screen.draw(
-                self.score,
-                self.level
-        )
+                self.game.score,
+                self.game.level
+            )
+
+        elif self.screen_state == ScreenState.NAME_ENTRY:
+            self.name_entry_screen.draw(self.game.score)
 
     def handle_main_menu_events(
         self,
@@ -277,6 +244,8 @@ class App:
         elif event.key == pygame.K_RETURN:
             option = self.main_menu.get_selected_option()
             if option == "PLAY":
+                self.game.reset()
+                self.game_screen.prepare_maze(self.game.maze)
                 self.screen_state = ScreenState.PLAYING
 
             elif option == "HIGHSCORES":
@@ -330,7 +299,7 @@ class App:
                 name = self.name_entry_screen.get_name()
 
                 # Temporary: replace with HighscoreManager
-                print(name, self.score)
+                print(name, self.game.score)
 
                 self.screen_state = ScreenState.MAIN_MENU
 
