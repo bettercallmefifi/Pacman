@@ -29,9 +29,9 @@ PacManDemo.spec
 Thumbs.db
 
 # Temporary development files
-practice.py
-test_*.py
-tests/
+#practice.py
+#test_*.py
+#tests/
 
 # Generated game data
 data/highscores.json
